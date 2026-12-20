@@ -145,4 +145,5 @@ A file-by-file map is in [GUIDE.md](docs/GUIDE.md#2-codebase-map).
 - **Text review.** Hindi text and skills await native-speaker and legal review.
 - **Small local models.** With a 3B model the AI review adds recall but its labels are noisy (it can call a
   disguised offer a "routine notice"), so the verifier and the rule table bound what it can change; see the
-  measured numbers in the test report. Hindi chat answers from a 3B model read poorly; use a 7B+ model for Hindi.
+  measured numbers in the test report. Hindi chat answers from a 3B model read poorly; use a 7B+ model for Hindi..
+  
