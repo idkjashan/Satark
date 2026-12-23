@@ -1,5 +1,7 @@
 # Satark (सतर्क): check before you pay, learn before you invest
 
+> **Hackathon Build:** Built for SANGYAN (Tracks A and C).
+
 Satark is a voice-first web app (a PWA, progressive web app, which installs like an app on Android) for first-time
 investors in India's Tier-2 and Tier-3 cities. It has two jobs, matching SANGYAN Tracks A and C:
 
@@ -8,7 +10,7 @@ investors in India's Tier-2 and Tier-3 cities. It has two jobs, matching SANGYAN
   check**, with up to three plain-language reasons, each with its source (for example "SEBI register, 3 Oct"), what
   could not be checked, and next steps (call 1930, verify on SEBI Check, warn family). With an AI model on, a reviewed
   verdict follows a few seconds later. A message that only describes a known scam is labelled as such.
-- **Ask and learn (Track C).** Ask a question by voice or text ("SIP kya hota hai?"), take 2-minute lessons (12) and play
+- **Ask and learn (Track C).** Ask a question by voice or text ("SIP kya hota hai?"), take 2-minute lessons (15) and play
   six simulators with Rs 0 at risk (fake trading app, "guaranteed return" maths, leverage wipe-out, fake "digital arrest"
   call, paid part-time job, "KYC update" remote access). Chat answers cite Satark's own FAQ, lessons and simulators.
 
@@ -30,7 +32,7 @@ SATARK_OFFLINE=1 scripts/start.sh          # http://localhost:8000, rules only, 
 uv run python -m satark.check "Guaranteed 5% daily profit, pay to rajesh@okaxis" --offline   # or check from the terminal
 ```
 
-`data/registry.db` is already in a checkout, so the ingest step is only needed after changing `data/manual/`. For a
+`data/registry.db` is gitignored, so run `uv run python -m satark.ingest` once to build it from the snapshots in `data/manual/`. For a
 local Ollama model, a hosted model, dev mode, Docker and the mock model, see the [developer guide](docs/GUIDE.md).
 
 ## Documentation
@@ -88,7 +90,15 @@ Full design: [LLD](docs/reference/Satark-LLD.md) and [HARNESS.md](docs/HARNESS.m
 | Browser journeys (include the mock model) | `npm --prefix web run e2e` |
 | Blind sets, chat set, screenshots, endpoints, load | `scripts/eval_set.py`, `eval_chat.py`, `eval_screens.py`, `validate_api.py`, `loadtest.py`; see [GUIDE.md](docs/GUIDE.md#run-the-evals) |
 
-On a machine with limited memory (WSL), run one heavy process at a time. Results: [`docs/TEST-REPORT.md`](docs/TEST-REPORT.md).
+On a machine with limited memory (WSL), run one heavy process at a time. Full methodology and logs live in [`docs/TEST-REPORT.md`](docs/TEST-REPORT.md).
+
+| Gate / Benchmark | Measured Result |
+|---|---|
+| Python tests (`pytest`) | 890 passed, 6 skipped |
+| Web build & unit tests (`vitest`) | Clean (110 KB gzipped / 150 KB budget); 52/52 passed |
+| Browser E2E (`playwright`) | 36/36 after redesign (11/11 check & a11y specs re-run after proof-panel change) |
+| Blind set 3 (`qwen3:4b-instruct`, offline) | 32/36 scams caught · 0/24 false alarms · ~14 s median AI-review time |
+| Chat scope set (20 questions) | 18/20 (`qwen3:4b`) · 20/20 (`qwen2.5:3b`) |
 
 ## Deploy (Cloud Run, Mumbai)
 
@@ -145,5 +155,5 @@ A file-by-file map is in [GUIDE.md](docs/GUIDE.md#2-codebase-map).
 - **Text review.** Hindi text and skills await native-speaker and legal review.
 - **Small local models.** With a 3B model the AI review adds recall but its labels are noisy (it can call a
   disguised offer a "routine notice"), so the verifier and the rule table bound what it can change; see the
-  measured numbers in the test report. Hindi chat answers from a 3B model read poorly; use a 7B+ model for Hindi..
+  measured numbers in the test report. Hindi chat answers from a 3B model read poorly; use a 7B+ model for Hindi.
   
